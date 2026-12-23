@@ -3,11 +3,11 @@
 Scripts that check the page's code against the setup's own tool, `pmu`, on the same input, byte for byte.
 They need real game files, so nothing here runs on its own: each script takes your own copies as
 arguments. The reference scripts (`ref*.sh`) run in Linux on aarch64 and need `PMU`, a pmu binary
-(`setup-rs/tools/build_pmu.sh <dir>`), and write to `REF` (default: a `ref-*` folder in the current
+(`portmaster-unity: setup-rs/tools/build_pmu.sh <dir>`), and write to `REF` (default: a `ref-*` folder in the current
 directory); `refcup_android.sh` also runs the port's aarch64 codepatch (under qemu elsewhere:
 `QEMU_LD_PREFIX`, an arm64 root file system). Build the page's parts first (`../README.md`, Building).
 Until 2026-11-27 the references came from the Python converter, with Python-side comparers (ref_side.py,
-unity_ref.py, cmp_full.py, verify_zip.py, refcup_full.sh: `git show 2147a04:tools/prepatch/tests/<name>`).
+unity_ref.py, cmp_full.py, verify_zip.py, refcup_full.sh: `in portmaster-unity, git show 2147a04:tools/prepatch/tests/<name>`).
 
 | script | checks |
 |---|---|

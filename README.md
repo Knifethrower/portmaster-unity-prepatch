@@ -1,6 +1,7 @@
 # prepatch: run a port's setup in the browser
 
-One HTML file, `prepatch.html`, for ports made with portmaster-unity. Open it in Chrome or Edge, give it the
+One HTML file, `prepatch.html`, for ports made with
+[portmaster-unity](https://github.com/wild1walker/portmaster-unity). Open it in Chrome or Edge, give it the
 port's release zip and your copy of the game, and it writes a new zip with the game unpacked and the
 setup's work already done, with the same rules the handheld's converter uses, on every core of the PC.
 Nothing is uploaded: everything runs in the page. The zip holds your copy of the game: keep it for your own
@@ -42,7 +43,7 @@ Each step is the converter's own, ported to JavaScript and WebAssembly, and chec
 |---|---|---|
 | decoding (DXT1/5, BC4/5/7, raw formats, crunch) | `pmucore.wasm` | Pillow 12.3.0 `BcnDecode.c` (as UnityPy uses it), texture2ddecoder 1.0.6 crunch |
 | scaling | `pmucore.wasm` | Pillow 12.3.0 `Resample.c` (Lanczos on premultiplied alpha): its coefficients and plan, the two 8-bit passes in WebAssembly SIMD (the same integer sums) |
-| ASTC | `pmucore.wasm` | `convert/native/guided_astc` + ARM astc-encoder (astc_encoder_py 0.1.12; its own SSE 4.1 vector layer on WebAssembly SIMD through `wasm/shim/sse/immintrin.h`, invariance mode on), the port's ASTC guide |
+| ASTC | `pmucore.wasm` | `wasm/vendor/guided_astc` + ARM astc-encoder (astc_encoder_py 0.1.12; its own SSE 4.1 vector layer on WebAssembly SIMD through `wasm/shim/sse/immintrin.h`, invariance mode on), the port's ASTC guide |
 | Unity files | `src/unity.js`, `src/bundle.js` | UnityPy 1.25.4's rules; type trees exported from UnityPy's database |
 | bundles | `src/bundle.js` | UnityPy `save(packer='lz4')`: 128 KiB LZ4HC-9 chunks (lz4 4.4.5), `inline_streams` as pmunity |
 | textures | `src/textures.js` | `choose`, the new `.resS`, sprites/atlases, guide keys, strip rule, journal |
@@ -61,8 +62,8 @@ does not know, ports whose setup the page does not know (it then only unpacks th
 ## Building
 
 ```sh
-wasm/build.sh                                         # pmucore.wasm (wasi-sdk at ~/wasi-sdk; PMUNITY=<this checkout>)
-../../setup-rs/tools/pmu-dev.sh typetrees src/typetrees.json  # the class database pmu reads (Docker)
+wasm/build.sh                                         # pmucore.wasm (Linux; wasi-sdk at ~/wasi-sdk, curl, jq)
+python3 tools/export_typetrees.py src/typetrees.json  # with UnityPy 1.25.4 installed
 codepatch/build.sh 2026.10.29                         # codepatch/_framework (.NET 8 SDK + wasm-tools workload)
 node tools/build.js                                   # -> prepatch.html (one file, everything embedded)
 ```
@@ -89,3 +90,5 @@ The built page carries:
   (zlib), lz4 (BSD-2), compiled from their release sources (`wasm/build.sh` fetches them);
 - the Cuphead port's codepatch (MIT, wild1walker), Mono.Cecil (MIT) and the .NET 8 runtime (MIT), with their
   license texts and the runtime's third-party notices in `codepatch/` (all embedded in the page).
+
+Details: `THIRD_PARTY.md`.

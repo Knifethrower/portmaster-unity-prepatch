@@ -1,0 +1,11 @@
+# built files (README, Building)
+/prepatch.html
+/wasm/pmucore.wasm
+/src/typetrees.json
+/codepatch/_framework/
+/codepatch/tag.txt
+# game data and test output
+*.zip
+*.apk
+*.obb
+/ref-*/

@@ -4,16 +4,15 @@
 #   Pillow 12.3.0       libImaging/Resample.c, BcnDecode.c (unchanged; shim/Imaging.h stands in for Pillow's)
 #   astc_encoder_py 0.1.12   its astc-encoder sources (ARM, Apache-2.0), no SIMD ISA (portable)
 #   texture2ddecoder 1.0.6   the crunch unpackers (MIT; crunch: zlib)
-#   portmaster-unity    setup-rs/vendor/guided_astc/guided_astc.c (MIT), its block code cut from pmu's entry points (ga_init)
+#   portmaster-unity    vendor/guided_astc/guided_astc.c (MIT, in this repository), its block code cut from pmu's entry points (ga_init)
 #   lz4 4.4.5 (python-lz4)   its bundled lz4 library: LZ4HC level 9 for bundles as UnityPy writes them (BSD-2)
-# Needs wasi-sdk (WASI_SDK, default ~/wasi-sdk), curl and jq; PMUNITY = a portmaster-unity checkout.
+# Needs wasi-sdk (WASI_SDK, default ~/wasi-sdk), curl and jq.
 # The sources go to SRC (default ~/.cache/pmucore-src), fetched from PyPI once.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-$HERE/pmucore.wasm}
 SDK=${WASI_SDK:-$HOME/wasi-sdk}
 SRC=${SRC:-$HOME/.cache/pmucore-src}
-PMU=${PMUNITY:?set PMUNITY to a portmaster-unity checkout}
 mkdir -p "$SRC"
 fetch() {   # fetch <pypi name> <version> <unpacked folder>
   [ -d "$SRC/$3" ] && return
@@ -34,8 +33,8 @@ fetch lz4 4.4.5 lz4-4.4.5
 
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 # guided_astc's core: everything before pmu's plain-buffer entry points (ga_init, ga_encode), without
-# pthreads' header (setup-rs/vendor/guided_astc, the block code of the Python module it replaced)
-G="$PMU/setup-rs/vendor/guided_astc/guided_astc.c"
+# pthreads' header (the block code of the Python module it replaced)
+G="$HERE/vendor/guided_astc/guided_astc.c"
 awk '/^\/\* ga_init\(\)/{exit} {print}' "$G" | grep -vE '^#define (Py_LIMITED_API|PY_SSIZE_T_CLEAN)|^#include <(Python|pthread)\.h>' > "$B/guided_core.inc"
 
 CC="$SDK/bin/clang --target=wasm32-wasip1 --sysroot=$SDK/share/wasi-sysroot"

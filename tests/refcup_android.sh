@@ -5,7 +5,7 @@
 #   tests/refcup_android.sh <page-built zip> <player dir (pm player donor output)>
 set -e
 ZIP=${1:?zip}; PLAYER=${2:?player dir}
-R=${REF:-$PWD/ref-cupad}; PMU=${PMU:?a pmu for this machine: setup-rs/tools/build_pmu.sh <dir> builds the aarch64 Linux one}
+R=${REF:-$PWD/ref-cupad}; PMU=${PMU:?a pmu for this machine: portmaster-unity: setup-rs/tools/build_pmu.sh <dir> builds the aarch64 Linux one}
 rm -rf "$R"; mkdir -p "$R"
 # (the game's data and the setup, as the handheld has them: unzip keeps the modes)
 unzip -qo "$ZIP" 'cuphead/gamedata/*' 'cuphead/setup/*' -x 'cuphead/setup/pylibs/*' -d "$R"
